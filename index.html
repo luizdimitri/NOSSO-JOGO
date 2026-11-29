@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maria & Luiz — Nosso Mundinho</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap');
+
+:root {
+  --pink:#f4a8cb;
+  --pink2:#ffe1ef;
+  --blue:#8bcff0;
+  --blue2:#e0f5ff;
+  --ink:#62445a;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:linear-gradient(135deg,#ffe6f1,#e3f5ff);
+  font-family:Nunito,sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+}
+
+header {
+  padding:18px;
+  text-align:center;
+}
+
+h1 {
+  font:700 clamp(1.8rem,5vw,2.8rem) Fredoka,sans-serif;
+  color:#bd6596;
+  margin:0;
+}
+
+.app {
+  width:min(1100px,96%);
+  margin:auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 280px;
+  gap:14px;
+}
+
+.gamebox,.panel {
+  background:#ffffffd9;
+  border:2px solid white;
+  border-radius:22px;
+  box-shadow:0 12px 30px #9e6c8b20;
+  overflow:hidden;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  background:linear-gradient(90deg,#ffe1ef,#e1f4ff);
+  font-weight:900;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.pill {
+  background:white;
+  border-radius:99px;
+  padding:7px 12px;
+  font-size:.84rem;
+}
+
+canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:800/500;
+  background:#bfe8d1;
+  image-rendering:pixelated;
+  touch-action:none;
+}
+
+.hint {
+  padding:10px 14px;
+  font-size:.82rem;
+  background:#fff8fc;
+  line-height:1.5;
+}
+
+.panel {
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.panel h2 {
+  font:600 1.3rem Fredoka;
+  margin:0;
+  color:#b65f91;
+}
+
+.panel p {
+  margin:0;
+  line-height:1.5;
+  font-size:.9rem;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.stat {
+  background:#fff2f8;
+  border-radius:13px;
+  padding:9px;
+  font-size:.8rem;
+}
+
+.stat b {
+  display:block;
+  font-size:1rem;
+  color:#a95686;
+}
+
+button {
+  border:0;
+  border-radius:13px;
+  padding:10px 12px;
+  font:800 .9rem Nunito;
+  cursor:pointer;
+  transition:.15s;
+}
+
+button:hover {
+  transform:translateY(-1px);
+}
+
+.primary {
+  background:linear-gradient(100deg,#ec8db9,#83cbed);
+  color:white;
+}
+
+.pink {
+  background:#ffe0ee;
+  color:#a34d7d;
+}
+
+.blue {
+  background:#e0f4ff;
+  color:#397b9b;
+}
+
+.soft {
+  background:#f8eff8;
+  color:#805b7c;
+}
+
+.actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.section {
+  border-top:1px solid #f1dce8;
+  padding-top:11px;
+  display:grid;
+  gap:8px;
+}
+
+.quest,.log {
+  background:#f4fbff;
+  border-radius:12px;
+  padding:10px;
+  font-size:.83rem;
+  line-height:1.5;
+}
+
+.log {
+  background:#fff7fb;
+  min-height:70px;
+}
+
+.mobilepad {
+  display:none;
+  grid-template-columns:repeat(3,48px);
+  gap:5px;
+  justify-content:center;
+  margin:10px auto;
+}
+
+.mobilepad button {
+  height:44px;
+  padding:0;
+  background:white;
+  border:1px solid #f0c9dc;
+  color:#a34d7d;
+  font-size:1.2rem;
+}
+
+.modal {
+  position:fixed;
+  inset:0;
+  background:#55364d88;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  z-index:5;
+}
+
+.modal.show {
+  display:flex;
+}
+
+.modalcard {
+  width:min(430px,100%);
+  background:#fffafd;
+  border:4px solid white;
+  border-radius:24px;
+  padding:24px;
+  text-align:center;
+}
+
+.modalcard h2 {
+  font:700 1.7rem Fredoka;
+  color:#b65f91;
+}
+
+.modalcard p {
+  line-height:1.6;
+}
+
+@media(max-width:800px) {
+  .app { grid-template-columns:1fr; }
+  .mobilepad { display:grid; }
+}
+
+@media(max-width:480px) {
+  .panel { display:grid; grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎀 Maria & Luiz — Nosso Mundinho 💙</h1>
+  <p>Um lugar pequenininho para viver sonhos enormes, juntinhos.</p>
+</header>
+
+<main class="app">
+
+<section class="gamebox">
+
+<div class="topbar">
+  <span id="location">🏡 Nossa casinha</span>
+  <span class="pill">💗 <span id="hearts">0</span> corações</span>
+  <span class="pill">🪙 <span id="coins">0</span> moedas</span>
+</div>
+
+<canvas id="game" width="800" height="500"></canvas>
+
+<div class="hint">
+  ⌨️ Mova com <b>WASD</b> ou setas.
+  No celular, use os controles abaixo.
+  Chegue perto dos objetos e aperte <b>E</b> ou Interagir.
+</div>
+
+<div class="mobilepad">
+  <span></span><button data-move="up">▲</button><span></span>
+  <button data-move="left">◀</button>
+  <button data-move="down">▼</button>
+  <button data-move="right">▶</button>
+</div>
+
+</section>
+
+<aside class="panel">
+
+<h2>Nosso dia a dia</h2>
+
+<p>Explore nosso pequeno universo, cuide da casinha e descubra lembranças especiais.</p>
+
+<div class="stats">
+  <div class="stat">🌸 Personagem<b id="who">Maria</b></div>
+  <div class="stat">😊 Humor<b id="mood">Feliz</b></div>
+  <div class="stat">🏡 Lar<b>Nosso cantinho</b></div>
+  <div class="stat">🐰 Companheira<b>Mel</b></div>
+</div>
+
+<button class="primary" id="switch">🔄 Trocar personagem</button>
+
+<div class="section">
+<h2>✨ Ações</h2>
+<div class="actions">
+  <button class="pink" id="interact">💬 Interagir</button>
+  <button class="blue" id="hug">🫂 Dar abraço</button>
+  <button class="pink" id="feed">🥕 Cuidar da Mel</button>
+  <button class="blue" id="plant">🌷 Plantar flor</button>
+</div>
+</div>
+
+<div class="section">
+<h2>📜 Missão do dia</h2>
+<div class="quest" id="quest">
+Encontre a caixa de lembranças perto da árvore.
+</div>
+</div>
+
+<div class="section">
+<h2>💌 Diário</h2>
+<div class="log" id="log">
+O sol nasceu no nosso mundinho!
+</div>
+</div>
+
+<div class="section">
+<h2>🗺️ Lugares</h2>
+<div class="actions">
+  <button class="soft" data-zone="home">🏡 Casa</button>
+  <button class="soft" data-zone="garden">🌳 Jardim</button>
+  <button class="soft" data-zone="cafe">🍰 Confeitaria</button>
+  <button class="soft" data-zone="park">🌷 Parque</button>
+</div>
+</div>
+
+<button class="soft" id="reset">↻ Reiniciar aventura</button>
+
+</aside>
+</main>
+
+<div class="modal" id="modal">
+<div class="modalcard">
+  <div style="font-size:2.5rem" id="modalIcon">💗</div>
+  <h2 id="modalTitle">Uma lembrança</h2>
+  <p id="modalText"></p>
+  <button class="primary" id="close">Continuar aventura</button>
+</div>
+</div>
+
+<script>
+
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+
+let active='Maria';
+let zone='home';
+let hearts=0;
+let coins=0;
+let melFed=false;
+let flowerPlanted=false;
+let boxFound=false;
+
+const chars={
+  Maria:{
+    x:340,y:300,
+    color:'#ef83b7',
+    hair:'#75465e',
+    dress:'#ff9ac9'
+  },
+  Luiz:{
+    x:420,y:300,
+    color:'#6bbce7',
+    hair:'#684b45',
+    dress:'#78c9ed'
+  }
+};
+
+const zoneNames={
+  home:'🏡 Nossa casinha',
+  garden:'🌳 Jardim florido',
+  cafe:'🍰 Nossa confeitaria',
+  park:'🌷 Parque dos sonhos'
+};
+
+const objects={
+home:[
+{x:170,y:155,type:'bed',label:'Caminha aconchegante'},
+{x:625,y:155,type:'box',label:'Caixa de lembranças'},
+{x:395,y:90,type:'plant',label:'Vasinho de flores'},
+{x:400,y:400,type:'door',label:'Portinha do jardim'}
+],
+
+garden:[
+{x:160,y:160,type:'tree',label:'Árvore florida'},
+{x:620,y:160,type:'bunny',label:'Mel, a coelhinha'},
+{x:390,y:350,type:'flower',label:'Canteiro vazio'},
+{x:400,y:90,type:'bench',label:'Banco dos sonhos'}
+],
+
+cafe:[
+{x:180,y:170,type:'cake',label:'Bolo de morango'},
+{x:620,y:170,type:'cup',label:'Chocolate quentinho'},
+{x:400,y:350,type:'counter',label:'Balcão da confeitaria'}
+],
+
+park:[
+{x:170,y:170,type:'tree',label:'Árvore do parque'},
+{x:620,y:170,type:'flower',label:'Canteiro de flores'},
+{x:400,y:350,type:'bench',label:'Banco para conversar'}
+]
+};
+
+function rounded(x,y,w,h,r,color){
+ctx.fillStyle=color;
+ctx.beginPath();
+ctx.roundRect(x,y,w,h,r);
+ctx.fill();
+}
+
+function text(t,x,y,size=18,color='#694b60'){
+ctx.fillStyle=color;
+ctx.font=`800 ${size}px Nunito`;
+ctx.textAlign='center';
+ctx.fillText(t,x,y);
+}
+
+function drawHeart(x,y,s=1){
+ctx.save();
+ctx.translate(x,y);
+ctx.scale(s,s);
+ctx.fillStyle='#ef7eae';
+ctx.beginPath();
+ctx.moveTo(0,8);
+ctx.bezierCurveTo(-25,-8,-12,-25,0,-12);
+ctx.bezierCurveTo(12,-25,25,-8,0,8);
+ctx.fill();
+ctx.restore();
+}
+
+function drawFlower(x,y){
+ctx.strokeStyle='#4c9b67';
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.moveTo(x,y+12);
+ctx.lineTo(x,y+27);
+ctx.stroke();
+
+for(let a=0;a<5;a++){
+let ang=a*Math.PI*2/5;
+ctx.fillStyle='#ff9fc7';
+ctx.beginPath();
+ctx.arc(x+Math.cos(ang)*8,y+Math.sin(ang)*8,5,0,Math.PI*2);
+ctx.fill();
+}
+
+ctx.fillStyle='#ffd96a';
+ctx.beginPath();
+ctx.arc(x,y,4,0,Math.PI*2);
+ctx.fill();
+}
+
+function drawBackground(){
+
+const colors={
+home:['#f8ddec','#f4c6dc'],
+garden:['#bce8cf','#a7ddb9'],
+cafe:['#f6e0cf','#f4c9d8'],
+park:['#c9edda','#a9dcbf']
+}[zone];
+
+ctx.fillStyle=colors[0];
+ctx.fillRect(0,0,800,500);
+
+for(let y=0;y<500;y+=50){
+for(let x=0;x<800;x+=50){
+ctx.fillStyle=(x/50+y/50)%2?
+'#ffffff12':'#7aa88b10';
+ctx.fillRect(x,y,50,50);
+}
+}
+
+if(zone==='home'){
+
+rounded(70,55,660,390,24,'#fff2f8');
+rounded(85,70,630,360,18,'#f8e8ef');
+
+rounded(275,180,250,190,35,'#bde6f7');
+
+rounded(125,115,180,75,18,'#ed9fc4');
+rounded(140,125,150,48,13,'#ffd4e6');
+
+rounded(340,225,120,65,18,'#c58ba7');
+rounded(350,233,100,48,13,'#f7d8e7');
+
+rounded(540,95,125,95,10,'#8ccded');
+
+ctx.strokeStyle='white';
+ctx.lineWidth=8;
+ctx.strokeRect(545,100,115,85);
+
+ctx.beginPath();
+ctx.moveTo(602,100);
+ctx.lineTo(602,185);
+ctx.moveTo(545,142);
+ctx.lineTo(660,142);
+ctx.stroke();
+
+text('NOSSA CASINHA',400,42,17,'#b65f91');
+
+}else if(zone==='garden'||zone==='park'){
+
+ctx.fillStyle='#f7dfc5';
+ctx.beginPath();
+ctx.moveTo(335,500);
+ctx.quadraticCurveTo(390,330,450,250);
+ctx.quadraticCurveTo(490,160,420,0);
+ctx.lineTo(500,0);
+ctx.quadraticCurveTo(560,190,510,270);
+ctx.quadraticCurveTo(445,380,420,500);
+ctx.fill();
+
+for(let i=0;i<18;i++){
+let x=(i*137+40)%780+10;
+let y=(i*83+30)%440+25;
+drawFlower(x,y);
+}
+
+text(zone==='garden'?'JARDIM DO NOSSO AMOR':'PARQUE DOS SONHOS',400,38,17,'#4b9169');
+
+}else{
+
+rounded(65,65,670,370,24,'#fff3e8');
+rounded(90,90,620,320,20,'#f8e2d9');
+
+rounded(140,135,170,190,15,'#f3a6c6');
+rounded(155,150,140,70,12,'#fff2f7');
+
+rounded(490,135,170,190,15,'#8bcff0');
+rounded(505,150,140,70,12,'#e5f7ff');
+
+text('CONFEITARIA',400,42,18,'#b65f91');
+text('♡',225,260,45,'white');
+text('♡',575,260,45,'white');
+
+}
+}
+
+function drawObject(o){
+
+const {x,y,type}=o;
+
+if(type==='box'){
+rounded(x-24,y-20,48,38,7,'#d69a65');
+rounded(x-25,y-24,50,12,5,'#edc18b');
+ctx.fillStyle='#f8e2a9';
+ctx.fillRect(x-4,y-22,8,38);
+drawHeart(x,y-4,.45);
+}
+
+if(type==='tree'){
+ctx.fillStyle='#8b644c';
+ctx.fillRect(x-8,y,16,55);
+ctx.fillStyle='#6cba83';
+ctx.beginPath();
+ctx.arc(x,y-12,43,0,Math.PI*2);
+ctx.fill();
+for(let i=0;i<7;i++){
+drawFlower(x-25+(i%3)*24,y-35+Math.floor(i/3)*20);
+}
+}
+
+if(type==='bunny'){
+ctx.fillStyle='#fff';
+ctx.beginPath();
+ctx.ellipse(x-10,y-24,8,23,-.2,0,Math.PI*2);
+ctx.ellipse(x+10,y-24,8,23,.2,0,Math.PI*2);
+ctx.fill();
+ctx.beginPath();
+ctx.ellipse(x,y+4,25,22,0,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle='#e98bb5';
+ctx.beginPath();
+ctx.arc(x-8,y+2,3,0,7);
+ctx.arc(x+8,y+2,3,0,7);
+ctx.fill();
+drawHeart(x+25,y-25,.4);
+}
+
+if(type==='flower'||type==='plant'){
+drawFlower(x,y);
+}
+
+if(type==='bench'){
+rounded(x-35,y-4,70,12,4,'#a97865');
+rounded(x-30,y+9,8,22,3,'#93634f');
+rounded(x+22,y+9,8,22,3,'#93634f');
+}
+
+if(type==='bed'){
+rounded(x-45,y-18,90,45,12,'#fff');
+rounded(x-40,y-12,35,22,8,'#9dd9f2');
+rounded(x,y-12,40,32,8,'#f3a3c7');
+}
+
+if(type==='door'){
+rounded(x-25,y-40,50,80,12,'#b67d9b');
+ctx.fillStyle='#ffdf9c';
+ctx.beginPath();
+ctx.arc(x+13,y,3,0,7);
+ctx.fill();
+}
+
+if(type==='cake'){
+rounded(x-34,y-8,68,34,8,'#f6a6bd');
+rounded(x-30,y-25,60,22,8,'#fff2f4');
+drawHeart(x,y-20,.45);
+}
+
+if(type==='cup'){
+rounded(x-22,y-22,40,48,8,'#8bcff0');
+ctx.strokeStyle='#8bcff0';
+ctx.lineWidth=7;
+ctx.beginPath();
+ctx.arc(x+22,y-2,13,-1.4,1.4);
+ctx.stroke();
+text('♡',x,y+10,17,'white');
+}
+
+if(type==='counter'){
+rounded(x-85,y-18,170,55,10,'#bd8aa0');
+rounded(x-70,y-29,140,18,8,'#fff0f6');
+}
+
+}
+
+function drawCharacter(name){
+
+const c=chars[name],x=c.x,y=c.y;
+
+ctx.fillStyle='#5d756533';
+ctx.beginPath();
+ctx.ellipse(x,y+22,19,7,0,0,7);
+ctx.fill();
+
+rounded(x-12,y+5,9,18,4,'#fff');
+rounded(x+3,y+5,9,18,4,'#fff');
+
+rounded(x-17,y-22,34,34,12,c.dress);
+
+ctx.fillStyle='#f5c7a9';
+ctx.beginPath();
+ctx.arc(x,y-34,15,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle=c.hair;
+ctx.beginPath();
+ctx.arc(x,y-39,16,Math.PI,Math.PI*2);
+ctx.fill();
+ctx.fillRect(x-15,y-40,6,17);
+ctx.fillRect(x+9,y-41,6,15);
+
+ctx.fillStyle='#5d4350';
+ctx.beginPath();
+ctx.arc(x-5,y-34,1.8,0,7);
+ctx.arc(x+5,y-34,1.8,0,7);
+ctx.fill();
+
+ctx.strokeStyle='#b56c7e';
+ctx.lineWidth=1.5;
+ctx.beginPath();
+ctx.arc(x,y-30,4,.1,Math.PI-.1);
+ctx.stroke();
+
+if(name==='Maria'){
+drawHeart(x+15,y-54,.32);
+}
+
+if(name===active){
+ctx.strokeStyle='#fff';
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.arc(x,y-15,27,0,Math.PI*2);
+ctx.stroke();
+text('▼',x,y-66,13,'#c85c94');
+}
+
+}
+
+function draw(){
+
+drawBackground();
+
+(objects[zone]||[]).forEach(drawObject);
+
+if(zone==='home'){
+drawHeart(380,150,.5);
+drawHeart(455,320,.35);
+}
+
+drawCharacter('Maria');
+drawCharacter('Luiz');
+
+let near=nearest();
+
+if(near){
+rounded(near.x-85,near.y-72,170,27,10,'#ffffffdf');
+text('E · '+near.label,near.x,near.y-53,12,'#8e5278');
+}
+
+requestAnimationFrame(draw);
+}
+
+function nearest(){
+
+let c=chars[active];
+
+return (objects[zone]||[]).find(o=>
+Math.hypot(o.x-c.x,o.y-c.y)<78
+)||null;
+
+}
+
+function setLog(s){
+$('log').textContent=s;
+}
+
+function popup(title,msg,icon='💗'){
+
+$('modalTitle').textContent=title;
+$('modalText').textContent=msg;
+$('modalIcon').textContent=icon;
+$('modal').classList.add('show');
+
+}
+
+function update(){
+
+$('hearts').textContent=hearts;
+$('coins').textContent=coins;
+$('who').textContent=active;
+$('location').textContent=zoneNames[zone];
+$('mood').textContent=hearts>5?'Apaixonada(o)':'Feliz';
+
+}
+
+function interact(){
+
+let o=nearest();
+
+if(!o){
+setLog('Chegue mais perto de um objeto para interagir.');
+return;
+}
+
+if(o.type==='box'&&!boxFound){
+
+boxFound=true;
+hearts+=3;
+coins+=5;
+
+$('quest').textContent='Missão concluída! Você encontrou a primeira lembrança. Explore os outros lugares!';
+
+popup(
+'Uma lembrança guardada',
+'Maria, tudo começou com um simples “Ei, Maria”. Quem diria que aquela coragem tímida daria início a tantas lembranças bonitas?',
+'💌'
+);
+
+}
+
+else if(o.type==='bunny'){
+
+popup(
+'Mel, nossa companheirinha',
+'Mel está feliz por receber uma visita! Cuide dela com carinho.',
+'🐰'
+);
+
+}
+
+else if(o.type==='cake'){
+
+coins+=2;
+popup('Doce momento','Um bolinho de morango para adoçar nosso dia! Você ganhou 2 moedinhas.','🍰');
+
+}
+
+else if(o.type==='cup'){
+
+popup('Pausa juntinhos','Um chocolate quentinho e uma conversa sem pressa.','☕');
+
+}
+
+else if(o.type==='bench'){
+
+popup('Um lugar para sonhar','Sente um pouquinho e imagine tudo de bonito que ainda podemos construir.','🌷');
+
+}
+
+else if(o.type==='flower'||o.type==='plant'){
+
+plant();
+
+}
+
+else if(o.type==='door'){
+
+changeZone('garden');
+
+}
+
+else{
+
+popup(o.label,'Um cantinho especial do nosso mundinho.','✨');
+
+}
+
+update();
+
+}
+
+function plant(){
+
+if(flowerPlanted){
+setLog('Nosso canteiro já está florido!');
+return;
+}
+
+if(coins<2){
+popup('Vamos juntar moedinhas','Visite a confeitaria para ganhar moedas e depois volte para plantar.','🌱');
+return;
+}
+
+coins-=2;
+hearts++;
+flowerPlanted=true;
+
+setLog('Você plantou uma flor rosa e azul no nosso jardim.');
+
+popup(
+'Uma flor para nosso amor',
+'Cada flor representa um cuidado, uma conversa e um momento que faz nossa história florescer.',
+'🌷'
+);
+
+update();
+
+}
+
+function hug(){
+
+hearts++;
+coins++;
+
+setLog(active+' mandou um abraço apertado. O outro personagem retribuiu!');
+
+popup(
+'Abraço apertado',
+'Que nunca falte carinho, parceria e abraço demorado.',
+'🫂'
+);
+
+update();
+
+}
+
+function feed(){
+
+if(melFed){
+setLog('Mel já comeu e está feliz!');
+return;
+}
+
+melFed=true;
+hearts++;
+coins++;
+
+setLog('Você deu uma cenourinha para Mel. Ela ficou muito feliz!');
+
+popup(
+'Mel está feliz!',
+'A coelhinha ganhou uma cenourinha e mandou um pulinho de alegria.',
+'🐰'
+);
+
+update();
+
+}
+
+function changeZone(z){
+
+zone=z;
+
+chars.Maria.x=350;
+chars.Maria.y=300;
+chars.Luiz.x=430;
+chars.Luiz.y=300;
+
+setLog('Vocês chegaram em: '+zoneNames[z]+'. Explore o mapa!');
+
+update();
+
+}
+
+function switchChar(){
+
+active=active==='Maria'?'Luiz':'Maria';
+
+setLog('Agora você está controlando '+active+'.');
+
+update();
+
+}
+
+function move(dx,dy){
+
+let c=chars[active];
+
+c.x=Math.max(35,Math.min(765,c.x+dx));
+c.y=Math.max(75,Math.min(465,c.y+dy));
+
+}
+
+document.addEventListener('keydown',e=>{
+
+let k=e.key.toLowerCase();
+
+if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','e',' '].includes(k)){
+e.preventDefault();
+}
+
+if(k==='arrowup'||k==='w')move(0,-13);
+if(k==='arrowdown'||k==='s')move(0,13);
+if(k==='arrowleft'||k==='a')move(-13,0);
+if(k==='arrowright'||k==='d')move(13,0);
+if(k==='e'||k===' ')interact();
+
+if(k==='tab'){
+e.preventDefault();
+switchChar();
+}
+
+});
+
+document.querySelectorAll('[data-move]').forEach(b=>{
+
+const dirs={
+up:[0,-13],
+down:[0,13],
+left:[-13,0],
+right:[13,0]
+};
+
+b.addEventListener('pointerdown',e=>{
+
+e.preventDefault();
+
+let [x,y]=dirs[b.dataset.move];
+
+move(x,y);
+
+});
+
+});
+
+$('switch').onclick=switchChar;
+$('interact').onclick=interact;
+$('hug').onclick=hug;
+$('feed').onclick=feed;
+$('plant').onclick=plant;
+
+$('close').onclick=()=>
+$('modal').classList.remove('show');
+
+document.querySelectorAll('[data-zone]').forEach(b=>
+b.onclick=()=>changeZone(b.dataset.zone)
+);
+
+$('reset').onclick=()=>{
+
+if(!confirm('Quer reiniciar a aventura?'))return;
+
+active='Maria';
+zone='home';
+hearts=0;
+coins=0;
+melFed=false;
+flowerPlanted=false;
+boxFound=false;
+
+$('quest').textContent='Encontre a caixa de lembranças perto da árvore.';
+
+chars.Maria.x=340;
+chars.Maria.y=300;
+chars.Luiz.x=420;
+chars.Luiz.y=300;
+
+setLog('O sol nasceu no nosso mundinho!');
+
+update();
+
+};
+
+update();
+draw();
+
+</script>
+
+</body>
+</html>
